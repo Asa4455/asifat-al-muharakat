@@ -1,0 +1,116 @@
+name: publish-apk
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_url:
+        description: 'signed url of the apk artifact zip'
+        required: true
+      tag:
+        description: 'release tag, e.g. v1.0.0-code24'
+        required: true
+      expected_bytes:
+        description: 'exact byte size of the apk that was tested'
+        required: true
+      expected_sha256:
+        description: 'exact sha256 of the apk that was tested'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: download the artifact and verify the bytes
+        run: |
+          set -euo pipefail
+          curl -sS -L --max-time 600 -o /tmp/apk.zip "${{ inputs.artifact_url }}"
+          rm -rf /tmp/a && mkdir -p /tmp/a
+          unzip -o -q /tmp/apk.zip -d /tmp/a
+          APK=$(find /tmp/a -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then echo "::error::the artifact holds no apk"; exit 1; fi
+          SIZE=$(stat -c%s "$APK")
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          echo "apk bytes: $SIZE"
+          echo "apk sha256: $SHA"
+          if [ "$SIZE" != "${{ inputs.expected_bytes }}" ] || [ "$SHA" != "${{ inputs.expected_sha256 }}" ]; then
+            echo "::error::the artifact is not the build that was tested (bytes $SIZE, sha256 $SHA)"
+            exit 1
+          fi
+          cp "$APK" /tmp/app-release.apk
+          {
+            echo "APK_BYTES=$SIZE"
+            echo "APK_SHA256=$SHA"
+          } >> "$GITHUB_ENV"
+
+      - name: read versionCode and versionName out of the apk itself
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT=$(ls -1 "$SDK"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$AAPT" ]; then
+            AAPT=$(ls -1 "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)
+          fi
+          if [ -z "$AAPT" ]; then echo "::error::no aapt in the runner image, cannot read the apk identity"; exit 1; fi
+          echo "using $AAPT"
+          BADGING=$("$AAPT" dump badging /tmp/app-release.apk | head -1)
+          VERSION_CODE=$(printf '%s' "$BADGING" | sed -n "s/.*versionCode='\([0-9][0-9]*\)'.*/\1/p")
+          VERSION_NAME=$(printf '%s' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          if [ -z "$VERSION_CODE" ]; then echo "::error::could not read versionCode from the apk"; exit 1; fi
+          echo "versionCode: $VERSION_CODE"
+          echo "versionName: $VERSION_NAME"
+          {
+            echo "APK_VERSION_CODE=$VERSION_CODE"
+            echo "APK_VERSION_NAME=$VERSION_NAME"
+          } >> "$GITHUB_ENV"
+
+      - name: refuse a versionCode that is not newer than the last published release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          LAST_TAG=$(gh release list -R "${{ github.repository }}" --limit 1 --json tagName --jq '.[0].tagName // ""')
+          LAST_CODE=0
+          if [ -n "$LAST_TAG" ]; then
+            BODY=$(gh release view "$LAST_TAG" -R "${{ github.repository }}" --json body --jq '.body')
+            LAST_CODE=$(printf '%s' "$BODY" | sed -n 's/.*versionCode \([0-9][0-9]*\).*/\1/p' | head -1)
+            if [ -z "$LAST_CODE" ]; then
+              echo "::error::cannot read the versionCode of the last release $LAST_TAG; refusing to publish blind"
+              exit 1
+            fi
+          fi
+          echo "last published versionCode: $LAST_CODE ($LAST_TAG)"
+          if [ "$APK_VERSION_CODE" -le "$LAST_CODE" ]; then
+            echo "::error::the apk is versionCode $APK_VERSION_CODE but $LAST_CODE is already published; an equal or lower code breaks the update path for every player"
+            exit 1
+          fi
+
+      - name: create the public release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "${{ inputs.tag }}" /tmp/app-release.apk \
+            -R "${{ github.repository }}" \
+            --title "Asifat Al-Muharakat $APK_VERSION_NAME (code $APK_VERSION_CODE)" \
+            --notes "versionCode $APK_VERSION_CODE, versionName $APK_VERSION_NAME. apk bytes $APK_BYTES, sha256 $APK_SHA256"
+
+      - name: prove an unauthenticated download
+        run: |
+          set -euo pipefail
+          URL="https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}/app-release.apk"
+          echo "url: $URL"
+          CODE=$(curl -s -o /tmp/dl.apk -w '%{http_code}' -L "$URL")
+          SIZE=$(stat -c%s /tmp/dl.apk)
+          SHA=$(sha256sum /tmp/dl.apk | cut -d' ' -f1)
+          echo "unauthenticated status: $CODE"
+          echo "downloaded bytes: $SIZE"
+          echo "downloaded sha256: $SHA"
+          if [ "$CODE" != "200" ] || [ "$SIZE" != "$APK_BYTES" ] || [ "$SHA" != "$APK_SHA256" ]; then
+            echo "::error::the public download does not match the tested apk"
+            exit 1
+          fi
+          echo "DOWNLOAD CHECK PASSED for versionCode $APK_VERSION_CODE"
