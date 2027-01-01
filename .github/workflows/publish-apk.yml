@@ -15,6 +15,9 @@ on:
       expected_sha256:
         description: 'exact sha256 of the apk that was tested'
         required: true
+      source_commit:
+        description: 'the exact commit the apk was built from; device coverage must exist for it'
+        required: true
 
 permissions:
   contents: write
@@ -24,6 +27,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v5
+
+      - name: refuse to publish a commit with no device coverage
+        run: |
+          set -euo pipefail
+          SHA="${{ inputs.source_commit }}"
+          FILE="device-coverage/$SHA.txt"
+          echo "looking for $FILE"
+          if [ ! -f "$FILE" ]; then
+            echo "::error::no device coverage record for $SHA: run publish-gate in the private repo and commit $FILE first"
+            exit 1
+          fi
+          if ! grep -q 'emulator-suite conclusion=success' "$FILE"; then
+            echo "::error::$FILE does not attest a successful emulator-suite run"
+            exit 1
+          fi
+          echo "coverage attested:"
+          cat "$FILE"
+
       - name: download the artifact and verify the bytes
         run: |
           set -euo pipefail
@@ -96,7 +118,7 @@ jobs:
           gh release create "${{ inputs.tag }}" /tmp/app-release.apk \
             -R "${{ github.repository }}" \
             --title "Asifat Al-Muharakat $APK_VERSION_NAME (code $APK_VERSION_CODE)" \
-            --notes "versionCode $APK_VERSION_CODE, versionName $APK_VERSION_NAME. apk bytes $APK_BYTES, sha256 $APK_SHA256"
+            --notes "versionCode $APK_VERSION_CODE, versionName $APK_VERSION_NAME, commit ${{ inputs.source_commit }}. apk bytes $APK_BYTES, sha256 $APK_SHA256. device coverage: emulator-suite on this commit passed"
 
       - name: prove an unauthenticated download
         run: |
