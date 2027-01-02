@@ -1,31 +1,31 @@
 {
-  "channel": "stable",
-  "latestVersionCode": 29,
-  "latestVersionName": "1.5",
-  "minSupportedVersionCode": null,
-  "forceUpdate": false,
-  "releaseDate": "2027-01-02T08:19:00.000Z",
-  "changelogAr": "الأسلكي بقى يرد على الأمر المتكرر بدل ما يبلعه بصمت: الأمر بيتنفّذ مرة واحدة والرد يقول «الأمر ده اتقال مرتين، نفّذته مرة». العدد بيتنطق بالكلمات مش بالأرقام. والأمر اللي مش مفهوم مش بيتعامل كتكرار — بيتنفّذ ويرد.",
-  "notes": "Asifat Al-Muharakat 1.5",
-  "apkUrl": "https://sada-download.ahmedgassar222.workers.dev/Asifat-1.5-code29.apk",
-  "apkSha256": "0945af11b60d540b280e6266735edbce9fad859f436d11c673b6a526727f46cc",
-  "apkSize": 44335585,
-  "apkSizeBytes": 44335585,
-  "contentVersion": 0,
-  "contentPatchUrl": "",
-  "contentPatchSha256": "",
-  "serverAnnouncementAr": "",
-  "publishedAt": 1798850400,
-  "assets": [
-    {
-      "id": "ar-mgb2-0.4",
-      "title": "Arabic speech model (Vosk MGB-2)",
-      "targetFolder": "vosk-model-ar-mgb2-0.4",
-      "version": "0.4",
-      "name": "vosk-model-ar-mgb2-0.4.zip",
-      "url": "https://github.com/Asa4455/asifat-al-muharakat/releases/download/models-ar-v1/vosk-model-ar-mgb2-0.4.zip",
-      "sha256": "357469ae1bb4d7a3810c9cd6b86d33bc135898dfc134e6df8bc2ddd28c5fe77a",
-      "size": 333241610
-    }
-  ]
+ "channel": "stable",
+ "latestVersionCode": 31,
+ "latestVersionName": "1.7",
+ "minSupportedVersionCode": null,
+ "forceUpdate": false,
+ "releaseDate": "2027-01-02T08:57:00.000Z",
+ "changelogAr": "مرشد الخريطة بقى يقول الحقيقة: المسافات من مركز القطاع مش من مكانك، والإحداثيات اتشالت لأنها ضجيج. والمسافات بقت كلام: «أربعة وعشرين كيلومترًا» بدل «24 كيلومترات». و«دورية رصد» الوهمية اتشالت، واللي بيفضل قيادات معادية بأسمائها. ولو فيه أكتر من تلات نقاط، السرد بيقول كام واحدة خارج النطاق بدل ما يبلعها.",
+ "notes": "Asifat Al-Muharakat 1.7",
+ "apkUrl": "https://sada-download.ahmedgassar222.workers.dev/Asifat-1.7-code31.apk",
+ "apkSha256": "6b817d5d1d8d545bb0ccaacfcc0cf50b111c323b189db33f0fe84555b5926099",
+ "apkSize": 44335585,
+ "apkSizeBytes": 44335585,
+ "contentVersion": 0,
+ "contentPatchUrl": "",
+ "contentPatchSha256": "",
+ "serverAnnouncementAr": "",
+ "publishedAt": 1798880220,
+ "assets": [
+  {
+   "id": "ar-mgb2-0.4",
+   "title": "Arabic speech model (Vosk MGB-2)",
+   "targetFolder": "vosk-model-ar-mgb2-0.4",
+   "version": "0.4",
+   "name": "vosk-model-ar-mgb2-0.4.zip",
+   "url": "https://github.com/Asa4455/asifat-al-muharakat/releases/download/models-ar-v1/vosk-model-ar-mgb2-0.4.zip",
+   "sha256": "357469ae1bb4d7a3810c9cd6b86d33bc135898dfc134e6df8bc2ddd28c5fe77a",
+   "size": 333241610
+  }
+ ]
 }
