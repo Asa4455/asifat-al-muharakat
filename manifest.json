@@ -1,0 +1,31 @@
+{
+  "channel": "stable",
+  "latestVersionCode": 25,
+  "latestVersionName": "1.1",
+  "minSupportedVersionCode": null,
+  "forceUpdate": false,
+  "releaseDate": "2027-01-02T00:40:00.000Z",
+  "changelogAr": "عاصفة المحركات 1.1",
+  "notes": "Asifat Al-Muharakat 1.1",
+  "apkUrl": "",
+  "apkSha256": "911d325cb497d561855ac04baa80bde7353b9bb33b5b93945255c1e0cb7358d8",
+  "apkSize": 44023449,
+  "apkSizeBytes": 44023449,
+  "contentVersion": 0,
+  "contentPatchUrl": "",
+  "contentPatchSha256": "",
+  "serverAnnouncementAr": "",
+  "publishedAt": 1798850400,
+  "assets": [
+    {
+      "id": "ar-mgb2-0.4",
+      "title": "Arabic speech model (Vosk MGB-2)",
+      "targetFolder": "vosk-model-ar-mgb2-0.4",
+      "version": "0.4",
+      "name": "vosk-model-ar-mgb2-0.4.zip",
+      "url": "https://github.com/Asa4455/asifat-al-muharakat/releases/download/models-ar-v1/vosk-model-ar-mgb2-0.4.zip",
+      "sha256": "357469ae1bb4d7a3810c9cd6b86d33bc135898dfc134e6df8bc2ddd28c5fe77a",
+      "size": 333241610
+    }
+  ]
+}
