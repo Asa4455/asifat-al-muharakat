@@ -1,0 +1,28 @@
+name: manifest-guard
+
+# المانيفست هو قناة تحديث كل اللاعبين، وهو ملف مفتوح في ريبو عام.
+# أي تغيير فيه لازم يعدّي الفحص ده قبل الدمج، وإلا ممكن يوصل تحديث من مضيف غريب.
+on:
+  pull_request:
+    paths:
+      - "manifest.json"
+  push:
+    branches: [main]
+    paths:
+      - "manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify manifest.json
+        run: node scripts/verify-manifest.mjs manifest.json
